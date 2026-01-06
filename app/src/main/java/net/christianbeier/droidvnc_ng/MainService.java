@@ -88,6 +88,7 @@ public class MainService extends Service {
     public static final String EXTRA_RECONNECT_TRIES = "net.christianbeier.droidvnc_ng.EXTRA_RECONNECT_TRIES";
     public static final String EXTRA_ACCESS_KEY = "net.christianbeier.droidvnc_ng.EXTRA_ACCESS_KEY";
     public static final String EXTRA_PASSWORD = "net.christianbeier.droidvnc_ng.EXTRA_PASSWORD";
+    public static final String EXTRA_LISTEN_ADDRESS = "net.christianbeier.droidvnc_ng.EXTRA_LISTEN_ADDRESS";
     public static final String EXTRA_VIEW_ONLY = "net.christianbeier.droidvnc_ng.EXTRA_VIEW_ONLY";
     public static final String EXTRA_SHOW_POINTERS = "net.christianbeier.droidvnc_ng.EXTRA_SHOW_POINTERS";
     public static final String EXTRA_SCALING = "net.christianbeier.droidvnc_ng.EXTRA_SCALING";
@@ -209,7 +210,7 @@ public class MainService extends Service {
     }
 
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
-    private native boolean vncStartServer(int width, int height, int port, String desktopName, String password, String httpRootDir);
+    private native boolean vncStartServer(int width, int height, int port, String desktopName, String password, String httpRootDir, String listenAddress);
     private native boolean vncStopServer();
     private native boolean vncIsActive();
     private native long vncConnectReverse(String host, int port);
@@ -407,6 +408,7 @@ public class MainService extends Service {
                 Intent startIntent = Objects.requireNonNull(MainServicePersistData.loadStartIntent(this));
                 int port = startIntent.getIntExtra(EXTRA_PORT, PreferenceManager.getDefaultSharedPreferences(this).getInt(Constants.PREFS_KEY_SETTINGS_PORT, mDefaults.getPort()));
                 String password = startIntent.getStringExtra(EXTRA_PASSWORD) != null ? startIntent.getStringExtra(EXTRA_PASSWORD) : PreferenceManager.getDefaultSharedPreferences(this).getString(Constants.PREFS_KEY_SETTINGS_PASSWORD, mDefaults.getPassword());
+                String listenAddress = startIntent.getStringExtra(EXTRA_LISTEN_ADDRESS) != null ? startIntent.getStringExtra(EXTRA_LISTEN_ADDRESS) : PreferenceManager.getDefaultSharedPreferences(this).getString(Constants.PREFS_KEY_SETTINGS_LISTEN_ADDRESS, mDefaults.getListenAddress());
                 // get device name
                 String name = Utils.getDeviceName(this);
 
@@ -415,7 +417,8 @@ public class MainService extends Service {
                         port,
                         name,
                         password,
-                        getFilesDir().getAbsolutePath() + File.separator + "novnc");
+                        getFilesDir().getAbsolutePath() + File.separator + "novnc",
+                        listenAddress);
                 Intent answer = new Intent(ACTION_START);
                 answer.putExtra(EXTRA_REQUEST_ID, startIntent.getStringExtra(EXTRA_REQUEST_ID));
                 answer.putExtra(EXTRA_REQUEST_SUCCESS, status);
@@ -456,13 +459,15 @@ public class MainService extends Service {
                 DisplayMetrics displayMetrics = Utils.getDisplayMetrics(this, Display.DEFAULT_DISPLAY);
                 int port = startIntent.getIntExtra(EXTRA_PORT, PreferenceManager.getDefaultSharedPreferences(this).getInt(Constants.PREFS_KEY_SETTINGS_PORT, mDefaults.getPort()));
                 String password = startIntent.getStringExtra(EXTRA_PASSWORD) != null ? startIntent.getStringExtra(EXTRA_PASSWORD) : PreferenceManager.getDefaultSharedPreferences(this).getString(Constants.PREFS_KEY_SETTINGS_PASSWORD, mDefaults.getPassword());
+                String listenAddress = startIntent.getStringExtra(EXTRA_LISTEN_ADDRESS) != null ? startIntent.getStringExtra(EXTRA_LISTEN_ADDRESS) : PreferenceManager.getDefaultSharedPreferences(this).getString(Constants.PREFS_KEY_SETTINGS_LISTEN_ADDRESS, mDefaults.getListenAddress());
                 String name = Utils.getDeviceName(this);
                 boolean status = vncStartServer(displayMetrics.widthPixels,
                         displayMetrics.heightPixels,
                         port,
                         name,
                         password,
-                        getFilesDir().getAbsolutePath() + File.separator + "novnc");
+                        getFilesDir().getAbsolutePath() + File.separator + "novnc",
+                        listenAddress);
 
                 Intent answer = new Intent(ACTION_START);
                 answer.putExtra(EXTRA_REQUEST_ID, startIntent.getStringExtra(EXTRA_REQUEST_ID));

@@ -85,6 +85,10 @@ class Defaults {
     var startOnBootDelay = 0
         private set
 
+    @EncodeDefault
+    var listenAddress = "0.0.0.0"
+        private set
+
     /*
        NB if adding fields here, don't forget to add their copying in the constructor as well!
      */
@@ -125,6 +129,7 @@ class Defaults {
             this.password = appConfig.getString("password", this.password) ?: this.password
             this.startOnBoot = appConfig.getBoolean("startOnBoot", this.startOnBoot)
             this.startOnBootDelay = appConfig.getInt("startOnBootDelay", this.startOnBootDelay)
+            this.listenAddress = appConfig.getString("listenAddress", this.listenAddress) ?: this.listenAddress
 
             val scalingStr = appConfig.getString("scaling", "0.0")
             try {
@@ -166,6 +171,7 @@ class Defaults {
                 this.accessKey = readDefault.accessKey
             this.startOnBoot = readDefault.startOnBoot
             this.startOnBootDelay = readDefault.startOnBootDelay
+            this.listenAddress = readDefault.listenAddress
             // add here!
         } catch (e: Exception) {
             Log.w(TAG, "${e.message}")

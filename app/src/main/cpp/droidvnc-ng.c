@@ -23,6 +23,7 @@
 #include <android/log.h>
 #include <time.h>
 #include <errno.h>
+#include <arpa/inet.h>
 #include "rfb/rfb.h"
 
 #define TAG "droidvnc-ng (native)"
@@ -277,7 +278,7 @@ JNIEXPORT jboolean JNICALL Java_net_christianbeier_droidvnc_1ng_MainService_vncS
 }
 
 
-JNIEXPORT jboolean JNICALL Java_net_christianbeier_droidvnc_1ng_MainService_vncStartServer(JNIEnv *env, jobject thiz, jint width, jint height, jint port, jstring desktopname, jstring password, jstring httpRootDir) {
+JNIEXPORT jboolean JNICALL Java_net_christianbeier_droidvnc_1ng_MainService_vncStartServer(JNIEnv *env, jobject thiz, jint width, jint height, jint port, jstring desktopname, jstring password, jstring httpRootDir, jstring listenAddress) {
 
     int argc = 0;
 
@@ -307,6 +308,19 @@ JNIEXPORT jboolean JNICALL Java_net_christianbeier_droidvnc_1ng_MainService_vncS
 
     theScreen->port = port;
     theScreen->ipv6port = port;
+
+    // set listen interface
+    if(listenAddress) { // string arg to GetStringUTFChars() must not be NULL
+        const char *cListenAddress = (*env)->GetStringUTFChars(env, listenAddress, NULL);
+        if(!cListenAddress) {
+            __android_log_print(ANDROID_LOG_ERROR, TAG, "vncStartServer: failed getting listen address from JNI");
+            Java_net_christianbeier_droidvnc_1ng_MainService_vncStopServer(env, thiz);
+            return JNI_FALSE;
+        }
+        theScreen->listenInterface = inet_addr(cListenAddress);
+        __android_log_print(ANDROID_LOG_INFO, TAG, "vncStartServer: binding to interface %s", cListenAddress);
+        (*env)->ReleaseStringUTFChars(env, listenAddress, cListenAddress);
+    }
 
     // don't show X cursor
     theScreen->cursor = NULL;

@@ -34,6 +34,7 @@ public class Constants {
     public static final String PREFS_KEY_SETTINGS_SHOW_POINTERS = "settings_show_pointers" ;
     public static final String PREFS_KEY_SETTINGS_ACCESS_KEY = "settings_access_key";
     public static final String PREFS_KEY_SETTINGS_FILE_TRANSFER = "settings_file_transfer";
+    public static final String PREFS_KEY_SETTINGS_LISTEN_ADDRESS = "settings_listen_address";
 
     /*
         persisted runtime values shared between components
