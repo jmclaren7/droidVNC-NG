@@ -127,6 +127,7 @@ public class MainActivity extends AppCompatActivity {
             Intent intent = new Intent(MainActivity.this, MainService.class);
             intent.putExtra(MainService.EXTRA_PORT, prefs.getInt(Constants.PREFS_KEY_SETTINGS_PORT, mDefaults.getPort()));
             intent.putExtra(MainService.EXTRA_PASSWORD, prefs.getString(Constants.PREFS_KEY_SETTINGS_PASSWORD, mDefaults.getPassword()));
+            intent.putExtra(MainService.EXTRA_LISTEN_ADDRESS, prefs.getString(Constants.PREFS_KEY_SETTINGS_LISTEN_ADDRESS, mDefaults.getListenAddress()));
             intent.putExtra(MainService.EXTRA_FILE_TRANSFER, prefs.getBoolean(Constants.PREFS_KEY_SETTINGS_FILE_TRANSFER, mDefaults.getFileTransfer()));
             intent.putExtra(MainService.EXTRA_VIEW_ONLY, prefs.getBoolean(Constants.PREFS_KEY_SETTINGS_VIEW_ONLY, mDefaults.getViewOnly()));
             intent.putExtra(MainService.EXTRA_SHOW_POINTERS, prefs.getBoolean(Constants.PREFS_KEY_SETTINGS_SHOW_POINTERS, mDefaults.getShowPointers()));
@@ -403,6 +404,30 @@ public class MainActivity extends AppCompatActivity {
             }
             // move cursor to end of text
             password.setSelection(password.getText().length());
+        });
+
+        final EditText listenAddress = findViewById(R.id.settings_listen_address);
+        listenAddress.setText(prefs.getString(Constants.PREFS_KEY_SETTINGS_LISTEN_ADDRESS, mDefaults.getListenAddress()));
+        listenAddress.addTextChangedListener(new TextWatcher() {
+            @Override
+            public void beforeTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+
+            }
+
+            @Override
+            public void onTextChanged(CharSequence charSequence, int i, int i1, int i2) {
+                // only save new value if it differs from the default and was not saved before
+                if(!(prefs.getString(Constants.PREFS_KEY_SETTINGS_LISTEN_ADDRESS, null) == null && charSequence.toString().equals(mDefaults.getListenAddress()))) {
+                    SharedPreferences.Editor ed = prefs.edit();
+                    ed.putString(Constants.PREFS_KEY_SETTINGS_LISTEN_ADDRESS, charSequence.toString());
+                    ed.apply();
+                }
+            }
+
+            @Override
+            public void afterTextChanged(Editable editable) {
+
+            }
         });
 
         final EditText accessKey = findViewById(R.id.settings_access_key);
@@ -941,6 +966,7 @@ public class MainActivity extends AppCompatActivity {
 
         // indicate that changing these settings does not have an effect when the server is running
         findViewById(R.id.settings_port).setEnabled(false);
+        findViewById(R.id.settings_listen_address).setEnabled(false);
         findViewById(R.id.settings_password).setEnabled(false);
         findViewById(R.id.settings_access_key).setEnabled(false);
         findViewById(R.id.settings_scaling).setEnabled(false);
@@ -970,6 +996,7 @@ public class MainActivity extends AppCompatActivity {
 
         // indicate that changing these settings does have an effect when the server is stopped
         findViewById(R.id.settings_port).setEnabled(true);
+        findViewById(R.id.settings_listen_address).setEnabled(true);
         findViewById(R.id.settings_password).setEnabled(true);
         findViewById(R.id.settings_access_key).setEnabled(true);
         findViewById(R.id.settings_scaling).setEnabled(true);

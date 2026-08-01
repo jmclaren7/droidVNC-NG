@@ -4,6 +4,7 @@
     <string name="main_activity_settings">Settings</string>
     <string name="main_activity_settings_port">Port</string>
     <string name="main_activity_settings_port_not_listening">Inbound connections disabled</string>
+    <string name="main_activity_settings_listen_address">Listen Address</string>
     <string name="main_activity_settings_password">Password</string>
     <string name="main_activity_settings_access_key">Intent API Access Key</string>
     <string name="main_activity_settings_start_on_boot">Start on Boot</string>

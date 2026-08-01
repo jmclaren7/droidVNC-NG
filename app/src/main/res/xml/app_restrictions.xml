@@ -7,6 +7,12 @@
         android:title="@string/main_activity_settings_port" />
 
     <restriction
+        android:defaultValue="0.0.0.0"
+        android:key="listenAddress"
+        android:restrictionType="string"
+        android:title="@string/main_activity_settings_listen_address" />
+
+    <restriction
         android:defaultValue="5500"
         android:key="portReverse"
         android:restrictionType="integer"
